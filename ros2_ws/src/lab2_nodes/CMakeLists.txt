@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.16)
+project(lab2_nodes)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(action_msgs REQUIRED)
+find_package(service_msgs REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(Threads REQUIRED)
+find_package(ICU REQUIRED COMPONENTS uc)
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "srv/ResetFilter.srv"
+  "action/ProcessArray.action"
+)
+rosidl_get_typesupport_target(cpp_typesupport ${PROJECT_NAME} rosidl_typesupport_cpp)
+foreach(target data_filter reset_client array_action_server)
+  add_executable(${target} src/${target}.cpp)
+  target_link_libraries(${target} PRIVATE rclcpp::rclcpp rclcpp_action::rclcpp_action
+    ${std_msgs_TARGETS} ${action_msgs_TARGETS} "${cpp_typesupport}" Threads::Threads)
+  install(TARGETS ${target} DESTINATION lib/${PROJECT_NAME})
+endforeach()
+target_link_libraries(data_filter PRIVATE ICU::uc)
+install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
+ament_export_dependencies(rosidl_default_runtime)
+ament_package()

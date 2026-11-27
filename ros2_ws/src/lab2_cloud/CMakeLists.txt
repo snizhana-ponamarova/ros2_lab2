@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.16)
+project(lab2_cloud)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(PCL REQUIRED COMPONENTS common)
+add_library(cloud_components SHARED src/cloud_components.cpp)
+target_include_directories(cloud_components SYSTEM PRIVATE ${PCL_INCLUDE_DIRS})
+target_link_libraries(cloud_components PRIVATE rclcpp::rclcpp rclcpp_components::component
+  ${sensor_msgs_TARGETS} ${PCL_LIBRARIES})
+rclcpp_components_register_nodes(cloud_components
+  "lab2_cloud::CloudPublisher" "lab2_cloud::CloudSubscriber")
+install(TARGETS cloud_components LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+ament_package()

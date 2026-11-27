@@ -1,0 +1,8 @@
+int32[] data
+---
+int64 sum
+uint32 processed
+---
+uint32 processed
+uint32 total
+float32 progress
